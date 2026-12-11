@@ -7,6 +7,8 @@ const locoScroll = new LocomotiveScroll({
   el: document.querySelector("#main"),
   smooth: true
 });
+// expose it so the menu / footer links can scroll to sections
+window.locoScroll = locoScroll;
 // each time Locomotive Scroll updates, tell ScrollTrigger to update too (sync positioning)
 locoScroll.on("scroll", ScrollTrigger.update);
 
@@ -29,8 +31,19 @@ ScrollTrigger.addEventListener("refresh", () => locoScroll.update());
 
 // after everything is set up, refresh() ScrollTrigger and update LocomotiveScroll because padding may have been added for pinning, etc.
 ScrollTrigger.refresh();
+
+// images, fonts and videos change the page height after first paint:
+// recalculate once everything has loaded so triggers fire in the right place.
+window.addEventListener("load", () => ScrollTrigger.refresh());
 }
 locoScroll();
+
+function scrollToSection(selector){
+    const target = document.querySelector(selector);
+    if (!target) return;
+    if (window.locoScroll) window.locoScroll.scrollTo(target);
+    else target.scrollIntoView({ behavior: "smooth" });
+}
 
 function initMenu() {
     const menuTrigger = document.querySelector("nav h4");
@@ -77,18 +90,30 @@ function initMenu() {
     // stop propagation so page1 click handler doesn't open the video when Menu is clicked
     menuTrigger.addEventListener("click", (e) => { e.stopPropagation(); openMenu(); });
     closeMenu.addEventListener("click", closeMenuAnimation);
+    // keyboard support for the role="button" headings
+    menuTrigger.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMenu(); } });
+    closeMenu.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); closeMenuAnimation(); } });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && menuOverlay.classList.contains("active")) closeMenuAnimation();
+    });
 
     // Close menu when clicking a link
     menuLinks.forEach(link => {
         link.addEventListener("click", (e) => {
             e.preventDefault();
-            const target = document.querySelector(link.getAttribute("href"));
+            const href = link.getAttribute("href");
             closeMenuAnimation();
             
             // Smooth scroll to section after menu closes
-            setTimeout(() => {
-                window.locoScroll.scrollTo(target);
-            }, 500);
+            setTimeout(() => scrollToSection(href), 500);
+        });
+    });
+
+    // footer "Navigate" links
+    document.querySelectorAll(".scroll-link").forEach(link => {
+        link.addEventListener("click", (e) => {
+            e.preventDefault();
+            scrollToSection(link.getAttribute("href"));
         });
     });
 }
@@ -100,8 +125,8 @@ var cursor = document.querySelector("#cursor");
 
 page1Content.addEventListener("mousemove", function(event) {
     gsap.to(cursor,{
-        x:event.x,
-        y:event.y
+        x:event.clientX,
+        y:event.clientY
     })
 })
 page1Content.addEventListener("mouseenter", function(event) {
@@ -299,8 +324,10 @@ function initPage1VideoOverlay(){
         return `${m}:${sec}`;
     }
 
+    let isOpen = false;
+
     function updateTime(){
-        timeEl.textContent = `${formatTime(videoEl.currentTime)} / ${formatTime(videoEl.duration)}`;
+        if (timeEl) timeEl.textContent = `${formatTime(videoEl.currentTime)} / ${formatTime(videoEl.duration)}`;
         range.value = videoEl.currentTime;
     }
 
@@ -336,7 +363,11 @@ function initPage1VideoOverlay(){
     });
 
     function openOverlay(){
+        if (isOpen) return;
+        isOpen = true;
         overlay.classList.add('active');
+        overlay.setAttribute('aria-hidden', 'false');
+        if (window.locoScroll) window.locoScroll.stop();
         gsap.fromTo(overlay.querySelector('.video-modal'), { scale: 0.9, rotation: -8, autoAlpha: 0 }, { scale:1, rotation:0, autoAlpha:1, duration:0.7, ease:'power3.out' });
         // play
         videoEl.currentTime = 0;
@@ -345,16 +376,22 @@ function initPage1VideoOverlay(){
     }
 
     function closeOverlay(){
+        if (!isOpen) return;
+        isOpen = false;
         gsap.to(overlay.querySelector('.video-modal'), { scale:1.06, rotation:8, autoAlpha:0, duration:0.45, ease:'power2.in', onComplete: ()=>{
             overlay.classList.remove('active');
+            overlay.setAttribute('aria-hidden', 'true');
             videoEl.pause();
             playBtn.textContent = '▶';
             document.body.style.overflow = '';
+            if (window.locoScroll) window.locoScroll.start();
         }});
     }
 
     // clicking video closes overlay per request
-    videoEl.addEventListener('click', ()=> closeOverlay());
+    videoEl.addEventListener('click', (e)=> { e.stopPropagation(); closeOverlay(); });
+    // clicking the dark backdrop (outside the modal) also closes it
+    overlay.addEventListener('click', (e)=> { if (e.target === overlay) closeOverlay(); });
     closeBtn.addEventListener('click', (e)=>{ e.stopPropagation(); closeOverlay(); });
 
     // clicking on page1 opens overlay. Ignore clicks that originate from the nav/menu so
@@ -444,3 +481,49 @@ function timeline(){
     })
 }
 timeline();
+
+function initContactForm(){
+    const form = document.getElementById("contact-form");
+    if (!form) return;
+    const status = form.querySelector(".form-status");
+    const button = form.querySelector("button[type=submit]");
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function setStatus(text, type){
+        status.textContent = text;
+        status.className = "form-status" + (type ? " " + type : "");
+    }
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(form).entries());
+
+        if (!data.name?.trim() || !data.message?.trim() || !emailRe.test((data.email || "").trim())) {
+            setStatus("Please enter your name, a valid email and a message.", "error");
+            return;
+        }
+
+        button.disabled = true;
+        setStatus("Sending…");
+        try {
+            const res = await fetch("/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(json.error || "Could not send your message. Please try again.");
+            form.reset();
+            setStatus("Thanks! We'll be in touch soon.", "success");
+        } catch (err) {
+            setStatus(err.message || "Network error. Please try again.", "error");
+        } finally {
+            button.disabled = false;
+            if (window.locoScroll) window.locoScroll.update();
+        }
+    });
+}
+initContactForm();
+
+const yearEl = document.getElementById("year");
+if (yearEl) yearEl.textContent = new Date().getFullYear();

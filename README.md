@@ -1,70 +1,48 @@
-# Getting Started with Create React App
+# crenovix — agency website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Static site (`index.html`, `style.css`, `script.js`) with GSAP + Locomotive Scroll
+(self-hosted in `vendor/`), deployed on **Vercel**. The contact form posts to a
+Vercel Function (`api/contact.js`) that stores submissions in **Supabase**.
 
-## Available Scripts
+```
+index.html / style.css / script.js   front end
+vendor/                              gsap 3.13.0, ScrollTrigger, locomotive-scroll 3.5.4
+api/contact.js                       POST /api/contact  → Supabase `contacts` table
+supabase/migrations/                 SQL for the `contacts` table
+vercel.json                          static deploy config (no build step)
+```
 
-In the project directory, you can run:
+## 1. Set up Supabase
 
-### `npm start`
+1. Create a project at supabase.com (or use an existing one).
+2. Open **SQL Editor** and run `supabase/migrations/20261211000000_create_contacts.sql`.
+   RLS is enabled with no public policies, so only the server key can read/write.
+3. From **Project Settings → API**, copy:
+   - Project URL → `SUPABASE_URL`
+   - the **secret** key (`sb_secret_…`) or legacy `service_role` key → `SUPABASE_SECRET_KEY`
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+   Never put the secret key in the front-end files.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## 2. Deploy on Vercel
 
-### `npm test`
+1. Import this GitHub repo in Vercel. Framework preset: **Other** (`vercel.json` already sets it; no build command).
+2. **Settings → Git → enable "Git LFS"**. The `.mp4` videos are stored in Git LFS;
+   without this, Vercel deploys tiny pointer files and the videos won't play.
+3. **Settings → Environment Variables**: add `SUPABASE_URL` and `SUPABASE_SECRET_KEY`
+   (Production + Preview), then redeploy.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Submissions show up in Supabase under **Table Editor → contacts**.
 
-### `npm run build`
+## Local development
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install
+cp .env.example .env.local   # fill in your keys
+npx vercel dev               # serves the site and /api/contact
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Note on video sizes
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+`full.mp4` (~90 MB) and `shot.mp4` (~77 MB) are large for a hero/reel. Compressing
+them (e.g. to ~10–15 MB with H.264 at 1080p) or moving them to Supabase Storage
+will make the site load much faster.
