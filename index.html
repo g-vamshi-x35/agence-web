@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home | crenoix⏓</title>
+    <title>Home | crenovix⏓</title>
+    <meta name="description" content="crenovix — full-service creative agency and digital brand accelerator. Paris & San Diego.">
     <link rel="shortcut icon" href="favicon-16x16.png" type="image/x-icon">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@3.5.4/dist/locomotive-scroll.css">
+    <link rel="stylesheet" href="vendor/locomotive-scroll.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -18,7 +19,7 @@
             <div class="menu-content">
                 <div class="menu-header">
                     <h3>The Brand Forge.</h3>
-                    <h4 class="close-menu">Close</h4>
+                    <h4 class="close-menu" role="button" tabindex="0">Close</h4>
                 </div>
                 <div class="menu-links">
                     <div class="link-item">
@@ -47,11 +48,11 @@
             <div id="cursor">
                 <h5>▶ play real</h5>
             </div>
-            <video autoplay loop muted src="./shot.mp4"></video>
+            <video autoplay loop muted playsinline preload="auto" src="shot.mp4"></video>
             <div id="page1-content">
                 <nav>
                     <h3>The Brand Forge.</h3>
-                    <h4>Menu</h4>
+                    <h4 class="menu-trigger" role="button" tabindex="0">Menu</h4>
                 </nav>
                 <h1>
                     <span>c</span><span>r</span><span>e</span><span>n</span><span>o</span><span>v</span><span>i</span><span>x</span>
@@ -88,26 +89,26 @@
         </div>
         <div id="page3">
             <div id="page3-top">
-                <h4>Agenct & Venture <span>models</span> ↵</h4>
+                <h4>Agency & Venture <span>models</span> ↵</h4>
                 <h2>Explore Our Services</h2>
                 <h2>& engagement models</h2>
             </div>
             <div id="page3-element1">
-                <div class="box"><video autoplay loop muted src="AirPods Pro 3 _ Apple.mp4"></video>
+                <div class="box"><video autoplay loop muted playsinline preload="metadata" src="AirPods Pro 3 _ Apple.mp4"></video>
                 </div>
             </div>
             <div id="page3-element2">
                 <div class="box">
-                    <img src="17 pro max.jpg" alt="">
-                    <video autoplay loop muted src="Apple iPhone 17.mp4"></video>
+                    <img src="17 pro max.jpg" alt="iPhone 17 Pro Max">
+                    <video autoplay loop muted playsinline preload="metadata" src="Apple iPhone 17.mp4"></video>
                 </div>
                 <div class="box">
-                    <img src="macbook.jpeg" alt="">
-                    <video autoplay loop muted src="MacBook Pro M4 Reveal (4K).mp4"></video>
+                    <img src="macbook.jpeg" alt="MacBook Pro">
+                    <video autoplay loop muted playsinline preload="metadata" src="MacBook Pro M4 Reveal (4K).mp4"></video>
                 </div>
                 <div class="box">
-                    <img src="Black Canon.jpeg" alt="">
-                    <video autoplay loop muted src="Canon EOS R5.mp4"></video>
+                    <img src="Black Canon.jpeg" alt="Canon EOS R5 camera">
+                    <video autoplay loop muted playsinline preload="metadata" src="Canon EOS R5.mp4"></video>
                 </div>
             </div>
         </div>
@@ -137,13 +138,10 @@
                     <h2>Your vision, your decision.</h2>
                 </div>
             </div>
-            <!-- <div class="box1">
-                <img src="brand.png" alt="">
-            </div> -->
         </div>
         <div id="page5">
-                        <div class="box1">
-                <img src="brand.png" alt="">
+            <div class="box1">
+                <img src="brand.png" alt="crenovix brand work" loading="lazy">
             </div>
         </div>
         <div id="page6">
@@ -152,19 +150,45 @@
                     <h2>Ready to transform your brand?</h2>
                     <h4>Let's make something extraordinary together.</h4>
                 </div>
+                <form id="contact-form" class="contact-form" novalidate>
+                    <div class="form-row">
+                        <label>
+                            <span>Name</span>
+                            <input type="text" name="name" maxlength="120" autocomplete="name" required>
+                        </label>
+                        <label>
+                            <span>Email</span>
+                            <input type="email" name="email" maxlength="254" autocomplete="email" required>
+                        </label>
+                        <label>
+                            <span>Company <em>(optional)</em></span>
+                            <input type="text" name="company" maxlength="160" autocomplete="organization">
+                        </label>
+                    </div>
+                    <label>
+                        <span>Tell us about your project</span>
+                        <textarea name="message" rows="4" maxlength="5000" required></textarea>
+                    </label>
+                    <!-- honeypot: hidden from people, bots fill it in -->
+                    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <div class="form-actions">
+                        <button type="submit">Send message →</button>
+                        <p class="form-status" role="status" aria-live="polite"></p>
+                    </div>
+                </form>
                 <div class="page6-bottom">
                     <div class="bottom-left">
-                        <h3>crenoix⏓</h3>
+                        <h3>crenovix⏓</h3>
                         <p>Brand Strategy & Design<br>Digital Experience<br>Creative Development</p>
                     </div>
                     <div class="bottom-right">
                         <div class="links">
                             <div class="link-column">
                                 <h5>Navigate</h5>
-                                <a href="#">Home</a>
-                                <a href="#">Work</a>
-                                <a href="#">About</a>
-                                <a href="#">Contact</a>
+                                <a href="#page1" class="scroll-link">Home</a>
+                                <a href="#page3" class="scroll-link">Work</a>
+                                <a href="#page4" class="scroll-link">About</a>
+                                <a href="#page6" class="scroll-link">Contact</a>
                             </div>
                             <div class="link-column">
                                 <h5>Social</h5>
@@ -174,7 +198,7 @@
                             </div>
                         </div>
                         <div class="copyright">
-                            <p>© 2025 crenoix⏓. All rights reserved.</p>
+                            <p>© <span id="year">2026</span> crenovix⏓. All rights reserved.</p>
                             <div class="terms">
                                 <a href="#">Privacy Policy</a>
                                 <a href="#">Terms of Service</a>
@@ -188,16 +212,16 @@
         
         <div class="video-overlay" id="page1-video-overlay" aria-hidden="true">
             <div class="video-modal" role="dialog" aria-modal="true">
-                        <button class="vc-close" aria-label="Close"></button>
+                        <button class="vc-close" aria-label="Close">✕ Close</button>
 
-                        <!-- Update the src below if you want a different video file -->
-                        <video class="vc-video" src="./full.mp4" preload="metadata" playsinline loop></video>
+                        <video class="vc-video" src="full.mp4" preload="none" playsinline loop></video>
 
                         <div class="video-controls">
                             <button class="vc-btn vc-play" aria-label="Play/Pause">▶</button>
 
                             <div class="vc-progress">
-                                <input type="range" class="vc-range" min="0" value="0" step="0.01">
+                                <input type="range" class="vc-range" min="0" max="0" value="0" step="0.01" aria-label="Seek">
+                                <span class="vc-time">0:00 / 0:00</span>
                             </div>
 
                             <div class="vc-right">
@@ -206,12 +230,10 @@
                         </div>
                     </div>
                 </div>   
-        <script src="https://cdn.jsdelivr.net/npm/locomotive-scroll@3.5.4/dist/locomotive-scroll.js"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" integrity="sha512-NcZdtrT77bJr4STcmsGAESr06BYGE8woZdSdEgqnpyqac7sugNO+Tr4bGwGF3MsnEkGKhU2KL2xh6Ec+BqsaHA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" integrity="sha512-P2IDYZfqSwjcSjX0BKeNhwRUH8zRPGlgcWl5n6gBLzdi4Y5/0O4zaXrtO4K9TZK6Hn1BenYpKowuCavNandERg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
+    <!-- libraries are self-hosted in /vendor (gsap 3.13.0, locomotive-scroll 3.5.4) -->
+    <script src="vendor/locomotive-scroll.min.js"></script>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/ScrollTrigger.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
